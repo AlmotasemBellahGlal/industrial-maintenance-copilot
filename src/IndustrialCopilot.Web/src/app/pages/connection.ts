@@ -1,5 +1,6 @@
 import { TranslatePipe } from '../core/language';
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Session } from '../core/session';
 import { WorkflowApi, failure } from '../core/api';
@@ -63,19 +64,21 @@ import { focusInvalid, requiredText } from '../shared/ui';
       </form>
       <p role="status">{{ message() | t }}</p>
     </section>
-    <section class="panel narrow">
-      <h2>{{ 'API readiness' | t }}</h2>
-      <p>
-        {{
-          'Checks the configured database schemas. It does not validate your credential or prove an LLM provider is available.'
-            | t
-        }}
-      </p>
-      <button [disabled]="busy()" (click)="check()">
-        {{ (busy() ? 'Checking…' : 'Check readiness') | t }}
-      </button>
-      <p role="status">{{ readiness() | t }}</p>
-    </section>`,
+    @if (readinessAvailable()) {
+      <section class="panel narrow">
+        <h2>{{ 'API readiness' | t }}</h2>
+        <p>
+          {{
+            'Checks the configured database schemas. It does not validate your credential or prove an LLM provider is available.'
+              | t
+          }}
+        </p>
+        <button [disabled]="busy()" (click)="check()">
+          {{ (busy() ? 'Checking…' : 'Check readiness') | t }}
+        </button>
+        <p role="status">{{ readiness() | t }}</p>
+      </section>
+    }`,
 })
 export class Connection implements OnInit {
   private session = inject(Session);
@@ -91,7 +94,16 @@ export class Connection implements OnInit {
   async ngOnInit(): Promise<void> {
     const seconds = await this.session.demoAvailable();
     this.demoMinutes.set(seconds === null ? null : Math.round(seconds / 60));
+    // A host that closes /health (the single-process demo host does) has no readiness endpoint.
+    // Probe once so the page never offers a check that can only fail.
+    try {
+      await this.api.ready();
+      this.readiness.set('Database schemas ready');
+    } catch (e) {
+      if (e instanceof HttpErrorResponse && e.status === 404) this.readinessAvailable.set(false);
+    }
   }
+  readonly readinessAvailable = signal(true);
   async startDemo(): Promise<void> {
     this.demoBusy.set(true);
     const result = await this.session.startDemo();
