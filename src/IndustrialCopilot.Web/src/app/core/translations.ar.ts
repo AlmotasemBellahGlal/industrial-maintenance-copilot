@@ -238,6 +238,9 @@ export const arabic: Readonly<Record<string, string>> = {
   'Connect to host': 'الاتصال بالمضيف',
   'Checking…': 'جارٍ الفحص…',
   'Check readiness': 'فحص الجاهزية',
+  'This session can use this equipment:': 'يمكن لهذه الجلسة استخدام هذه المعدة:',
+  'Approval and safety verification need a supervisor account. This session can read and start work only.':
+    'الموافقة والتحقق من السلامة يحتاجان حساب مشرف. هذه الجلسة تستطيع القراءة وبدء العمل فقط.',
   'Not checked': 'لم يُفحص',
   'Workflow running…': 'سير العمل قيد التنفيذ…',
   'Start grounded diagnosis': 'بدء التشخيص المستند إلى الأدلة',
