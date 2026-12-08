@@ -1,5 +1,5 @@
 import { TranslatePipe, UiText, phrase } from '../core/language';
-import { Component, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { WorkflowStream, Progress, StreamEvent } from '../core/workflow-stream';
@@ -35,10 +35,17 @@ import { focusInvalid, guid, requiredText, Status } from '../shared/ui';
               "
             />
             <p id="equipment-help" class="muted">
-              {{
-                "Use a supported equipment UUID from your deployment's reviewed procedure configuration."
-                  | t
-              }}
+              @if (equipmentIds().length) {
+                {{ 'This session can use this equipment:' | t }}
+                @for (id of equipmentIds(); track id) {
+                  <code class="identifier">{{ id }}</code>
+                }
+              } @else {
+                {{
+                  "Use a supported equipment UUID from your deployment's reviewed procedure configuration."
+                    | t
+                }}
+              }
             </p>
             @if (form.controls.equipmentId.touched && form.controls.equipmentId.invalid) {
               <p class="field-error" role="alert">{{ 'Enter a nonempty equipment UUID.' | t }}</p>
@@ -145,6 +152,8 @@ import { focusInvalid, guid, requiredText, Status } from '../shared/ui';
 })
 export class Diagnosis implements OnDestroy {
   readonly session = inject(Session);
+  /** Equipment this session may actually use; the demo session's fixed scope makes the ID discoverable. */
+  readonly equipmentIds = computed(() => this.session.identity()?.equipmentIds ?? []);
   private stream = inject(WorkflowStream);
   private controller?: AbortController;
   form = new FormGroup({
