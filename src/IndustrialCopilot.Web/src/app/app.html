@@ -25,15 +25,17 @@
     <nav id="navigation" [attr.aria-label]="'Primary' | t" [class.open]="menu()">
       <p class="nav-label">{{ 'OPERATIONS' | t }}</p>
       @for (link of links; track link.path) {
-        <a
-          [routerLink]="link.path"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
-          ariaCurrentWhenActive="page"
-          (click)="menu.set(false)"
-          ><span class="nav-number" aria-hidden="true">{{ link.number }}</span
-          >{{ link.label | t }}</a
-        >
+        @if (visible(link)) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            ariaCurrentWhenActive="page"
+            (click)="menu.set(false)"
+            ><span class="nav-number" aria-hidden="true">{{ link.number }}</span
+            >{{ link.label | t }}</a
+          >
+        }
       }
       <p class="nav-label">{{ 'HOST ACCESS' | t }}</p>
       <a
