@@ -12,16 +12,20 @@ export class App {
   readonly language = inject(LanguageService);
   readonly session = inject(Session);
   readonly menu = signal(false);
-  readonly links = [
+  readonly links: { path: string; label: string; number: string; permission?: string }[] = [
     { path: '/', label: 'Dashboard', number: '01' },
     { path: '/ask', label: 'Ask with citations', number: '02' },
-    { path: '/ingest', label: 'Ingest manual', number: '03' },
+    { path: '/ingest', label: 'Ingest manual', number: '03', permission: 'ingest' },
     { path: '/diagnosis', label: 'New diagnosis', number: '04' },
     { path: '/runs', label: 'Maintenance runs', number: '05' },
     { path: '/work-orders', label: 'Work orders', number: '06' },
-    { path: '/dispatch', label: 'Dispatch', number: '07' },
+    { path: '/dispatch', label: 'Dispatch', number: '07', permission: 'dispatch' },
     { path: '/traces', label: 'Trace / activity', number: '08' },
   ];
+  /** A connected session only sees the sections its fixed rights can actually use. */
+  visible(link: { permission?: string }): boolean {
+    return !link.permission || !this.session.connected() || this.session.can(link.permission);
+  }
   constructor() {
     inject(Router)
       .events.pipe(takeUntilDestroyed())
