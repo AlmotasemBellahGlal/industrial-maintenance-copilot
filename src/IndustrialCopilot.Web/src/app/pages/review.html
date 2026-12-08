@@ -30,6 +30,14 @@
     ><strong> {{ 'Revision' | t }} {{ r.target.revision }}</strong
     ><app-status [text]="r.status" />
   </div>
+  @if (r.status === 'PendingApproval' && !session.can('approve')) {
+    <div class="notice" role="status">
+      {{
+        'Approval and safety verification need a supervisor account. This session can read and start work only.'
+          | t
+      }}
+    </div>
+  }
   <div class="detail-grid">
     <section class="panel">
       <p class="eyebrow">{{ 'Executable scope' | t }}</p>
